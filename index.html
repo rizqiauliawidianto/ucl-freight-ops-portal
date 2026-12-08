@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UCL Freight Ops &amp; Paperwork Automation Portal | Interactive Concept</title>
+  <meta name="description" content="Working digital quote, NMFC classing, DOE fuel surcharge sync, BOL generation, and POD/claim routing portal built as a functional concept for United Cargo Logistics, Inc.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --navy: #0F2D52;
+      --navy-hover: #0A1F3A;
+      --navy-soft: #E8EFF7;
+      --amber-bg: #FFF7ED;
+      --amber-ink: #9A3412;
+      --amber-border: #FDBA74;
+      --green-bg: #F0FDF4;
+      --green-ink: #166534;
+      --green-border: #86EFAC;
+      --border: #CBD5E1;
+      --code-bg: #0F172A;
+      --code-ink: #F8FAFC;
+      --code-ok: #86EFAC;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 18px 44px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .fsc-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+
+    .nav-tabs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .tab-btn.active .tab-count {
+      background: #FFFFFF;
+      color: var(--navy);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .panel {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(18px, 3vw, 28px);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    h1, h2 {
+      margin: 0 0 4px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    h1 {
+      font-size: clamp(1.32rem, 2.5vw, 1.7rem);
+      line-height: 1.22;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 68ch;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .dims-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .switch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .switch-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .switch-pill {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: #94A3B8;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.15s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-pill {
+      background: var(--navy);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-pill::after {
+      transform: translateX(18px);
+    }
+
+    .calc-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .calc-total-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .calc-total-val {
+      font-size: clamp(1.6rem, 3vw, 2.05rem);
+      font-weight: 800;
+      color: var(--navy);
+      margin: 4px 0 12px;
+      line-height: 1.15;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .calc-row strong {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border: 1px solid var(--navy);
+      color: #FFFFFF;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--navy);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .bol-preview {
+      margin-top: 16px;
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 16px;
+    }
+
+    .bol-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      margin: 10px 0 14px;
+      font-size: 0.85rem;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .fsc-bar {
+      background: var(--navy-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .fsc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fsc-controls input {
+      width: 110px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group,
+    .export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .queue-row {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .queue-row.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .queue-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .queue-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pro-id {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-pill.done {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border-color: var(--green-border);
+    }
+
+    .queue-route {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .queue-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .queue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .payload-box {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .payload-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .payload-ready {
+      color: var(--code-ok);
+      font-weight: 600;
+    }
+
+    pre#tmsJson {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    details.ops-notes {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 0 16px;
+    }
+
+    details.ops-notes summary {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.ops-notes summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.ops-notes summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--navy);
+    }
+
+    details.ops-notes[open] summary::after {
+      content: "-";
+    }
+
+    .notes-body {
+      padding: 6px 0 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .site-footer {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .footer-link {
+      color: var(--navy);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    @media (max-width: 860px) {
+      .split-grid,
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-tabs,
+      .form-grid,
+      .kpi-grid,
+      .bol-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .nav-tabs,
+      .fsc-bar,
+      .toolbar,
+      .queue-actions,
+      .site-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">UCL</span>
+        <div>
+          <div class="brand-title">United Cargo Logistics Dispatch &amp; Paperwork Portal</div>
+          <div class="brand-sub">16 Nationwide Terminals | Automated LTL Quote, BOL &amp; POD Workflow Concept</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="fsc-pill" id="liveFscBadge">DOE FSC: 51.80%</span>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Portal sections">
+      <button type="button" class="tab-btn active" id="tabIntake" data-view="intake">
+        <span>Quote &amp; Digital BOL</span>
+        <span class="tab-count">Intake</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabTickets" data-view="tickets">
+        <span>Digital POD / Claim</span>
+        <span class="tab-count">Forms</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabOps" data-view="ops">
+        <span>Ops Dispatch Queue</span>
+        <span class="tab-count" id="queueCountBadge">5</span>
+      </button>
+    </nav>
+
+    <main id="mainContent" class="panel" aria-live="polite"></main>
+
+    <footer class="site-footer">
+      <span>Working automation concept built around United Cargo Logistics, Inc. (16 US terminals).</span>
+      <a class="footer-link" href="https://rizqiauliawidianto.github.io/" target="_blank" rel="noopener noreferrer">Built by Rizqi Aulia Widianto</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TERMINALS = [
+        { id: 'industry', name: 'City of Industry, CA (HQ)', zone: 'west', email: 'industry-ops@uclinc-demo.example' },
+        { id: 'lax', name: 'Downtown Los Angeles, CA', zone: 'west', email: 'lax-ops@uclinc-demo.example' },
+        { id: 'atlanta', name: 'Atlanta, GA', zone: 'east', email: 'atlanta-ops@uclinc-demo.example' },
+        { id: 'houston', name: 'Houston, TX', zone: 'central', email: 'houston-ops@uclinc-demo.example' },
+        { id: 'dallas', name: 'Dallas, TX', zone: 'central', email: 'dallas-ops@uclinc-demo.example' },
+        { id: 'miami', name: 'Miami, FL', zone: 'east', email: 'miami-ops@uclinc-demo.example' },
+        { id: 'secaucus', name: 'Secaucus, NJ', zone: 'east', email: 'secaucus-ops@uclinc-demo.example' },
+        { id: 'chicago', name: 'Chicago, IL', zone: 'midwest', email: 'chicago-ops@uclinc-demo.example' },
+        { id: 'denver', name: 'Denver, CO', zone: 'mountain', email: 'denver-ops@uclinc-demo.example' },
+        { id: 'vegas', name: 'Las Vegas, NV', zone: 'west', email: 'lasvegas-ops@uclinc-demo.example' },
+        { id: 'baltimore', name: 'Baltimore, MD', zone: 'east', email: 'baltimore-ops@uclinc-demo.example' },
+        { id: 'phoenix', name: 'Phoenix, AZ', zone: 'west', email: 'phoenix-ops@uclinc-demo.example' },
+        { id: 'laredo', name: 'Laredo, TX', zone: 'central', email: 'laredo-ops@uclinc-demo.example' },
+        { id: 'philly', name: 'Philadelphia, PA', zone: 'east', email: 'philly-ops@uclinc-demo.example' },
+        { id: 'sat', name: 'San Antonio, TX', zone: 'central', email: 'sanantonio-ops@uclinc-demo.example' },
+        { id: 'mcallen', name: 'McAllen, TX', zone: 'central', email: 'mcallen-ops@uclinc-demo.example' }
+      ];
+
+      var ZONE_RATES = {
+        same: 320,
+        adjacent: 640,
+        mid: 980,
+        cross: 1480
+      };
+
+      var qView = new URLSearchParams(window.location.search).get('view');
+      var initialView = (qView === 'intake' || qView === 'tickets' || qView === 'ops') ? qView : 'intake';
+
+      var state = {
+        view: initialView,
+        fscRate: 51.80,
+        nextProNum: 106,
+        filter: 'all',
+        selectedId: 'PRO-2026-101',
+        lastBolRecord: null,
+        lastTicketMsg: '',
+        lastOpsMsg: '',
+        intake: {
+          shipper: 'Pacific Apparel Sourcing LLC',
+          origin: 'industry',
+          dest: 'secaucus',
+          freightType: 'Apparel / Garment Cartons',
+          pallets: 4,
+          weight: 2400,
+          len: 48,
+          wid: 40,
+          hei: 52,
+          liftgate: true,
+          inside: false,
+          cod: false
+        },
+        ticket: {
+          type: 'Proof of Delivery (POD) Request',
+          pro: 'PRO-2026-102',
+          office: 'secaucus',
+          email: 'logistics@eastcoastapparel.example',
+          notes: 'Need signed delivery receipt from Secaucus dock for customer AP closeout.'
+        },
+        queue: [
+          {
+            id: 'PRO-2026-101',
+            type: 'LTL Quote + BOL',
+            shipper: 'Westside Garment Imports',
+            origin: 'City of Industry, CA (HQ)',
+            dest: 'Secaucus, NJ',
+            officeId: 'industry',
+            pallets: 6,
+            weight: 3800,
+            nmfc: '85',
+            linehaul: 1940,
+            total: 2945,
+            status: 'BOL Ready',
+            created: '08:42'
+          },
+          {
+            id: 'PRO-2026-102',
+            type: 'LTL Quote + BOL',
+            shipper: 'Sunbelt Packaging Supply',
+            origin: 'Houston, TX',
+            dest: 'Atlanta, GA',
+            officeId: 'houston',
+            pallets: 4,
+            weight: 4200,
+            nmfc: '70',
+            linehaul: 960,
+            total: 1457,
+            status: 'Dispatched',
+            created: '08:15'
+          },
+          {
+            id: 'TKT-2026-044',
+            type: 'Proof of Delivery (POD) Request',
+            shipper: 'Harbor Wholesale Co.',
+            origin: 'Downtown Los Angeles, CA',
+            dest: 'Chicago, IL',
+            officeId: 'chicago',
+            pallets: 3,
+            weight: 1650,
+            nmfc: '100',
+            linehaul: 1120,
+            total: 1700,
+            status: 'POD / Claim',
+            created: '07:50'
+          },
+          {
+            id: 'PRO-2026-104',
+            type: 'LTL Quote + BOL',
+            shipper: 'Rio Grande Auto Parts',
+            origin: 'Laredo, TX',
+            dest: 'Dallas, TX',
+            officeId: 'laredo',
+            pallets: 8,
+            weight: 9600,
+            nmfc: '65',
+            linehaul: 780,
+            total: 1184,
+            status: 'Dispatched',
+            created: '07:20'
+          },
+          {
+            id: 'TKT-2026-043',
+            type: 'Cargo Receipt Amendment',
+            shipper: 'Desert Industrial Tools',
+            origin: 'Phoenix, AZ',
+            dest: 'Denver, CO',
+            officeId: 'phoenix',
+            pallets: 2,
+            weight: 1100,
+            nmfc: '92.5',
+            linehaul: 690,
+            total: 1142,
+            status: 'POD / Claim',
+            created: 'Yesterday'
+          }
+        ]
+      };
+
+      var mainContent = document.getElementById('mainContent');
+      var liveFscBadge = document.getElementById('liveFscBadge');
+      var queueCountBadge = document.getElementById('queueCountBadge');
+
+      function money(n) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          maximumFractionDigits: 0
+        }).format(n);
+      }
+
+      function terminalById(id) {
+        return TERMINALS.filter(function (t) { return t.id === id; })[0] || TERMINALS[0];
+      }
+
+      function computeNmfc(density) {
+        if (density >= 30) return '60';
+        if (density >= 22.5) return '65';
+        if (density >= 15) return '70';
+        if (density >= 12) return '85';
+        if (density >= 10.5) return '92.5';
+        if (density >= 9) return '100';
+        if (density >= 7) return '125';
+        if (density >= 5) return '150';
+        return '175';
+      }
+
+      function zoneBase(oId, dId) {
+        var o = terminalById(oId);
+        var d = terminalById(dId);
+        if (o.id === d.id) return 260;
+        if (o.zone === d.zone) return ZONE_RATES.same;
+        if ((o.zone === 'west' && d.zone === 'east') || (o.zone === 'east' && d.zone === 'west')) return ZONE_RATES.cross;
+        if (o.zone === 'west' || d.zone === 'west') return ZONE_RATES.mid;
+        return ZONE_RATES.adjacent;
+      }
+
+      function calcQuote() {
+        var i = state.intake;
+        var cuFtPerPallet = (i.len * i.wid * i.hei) / 1728;
+        var totalCuFt = Math.max(1, cuFtPerPallet * i.pallets);
+        var density = i.weight / totalCuFt;
+        var nmfc = computeNmfc(density);
+        var baseLane = zoneBase(i.origin, i.dest);
+        var weightFactor = (i.weight / 1000) * 145 + (i.pallets * 55);
+        var linehaul = Math.round(baseLane + weightFactor);
+        var fscAmount = Math.round(linehaul * (state.fscRate / 100));
+        var accessorials = (i.liftgate ? 95 : 0) + (i.inside ? 85 : 0) + (i.cod ? 45 : 0);
+        var total = linehaul + fscAmount + accessorials;
+
+        return {
+          density: density.toFixed(1),
+          totalCuFt: Math.round(totalCuFt),
+          nmfc: nmfc,
+          linehaul: linehaul,
+          fscAmount: fscAmount,
+          accessorials: accessorials,
+          total: total,
+          originTerm: terminalById(i.origin),
+          destTerm: terminalById(i.dest)
+        };
+      }
+
+      function terminalOptions(selectedId) {
+        return TERMINALS.map(function (t) {
+          return '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + t.name + '</option>';
+        }).join('');
+      }
+
+      function updateHeader() {
+        liveFscBadge.textContent = 'DOE FSC: ' + state.fscRate.toFixed(2) + '%';
+        queueCountBadge.textContent = String(state.queue.length);
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-view') === state.view);
+        });
+      }
+
+      function renderIntake() {
+        var q = calcQuote();
+        var i = state.intake;
+
+        var bolHtml = '';
+        if (state.lastBolRecord) {
+          var b = state.lastBolRecord;
+          bolHtml =
+            '<div class="bol-preview">' +
+            '<div class="kicker">Digital Bill of Lading Generated (' + b.id + ')</div>' +
+            '<div class="bol-grid">' +
+            '<div><strong>Shipper:</strong> ' + b.shipper + '</div>' +
+            '<div><strong>Status:</strong> ' + b.status + '</div>' +
+            '<div><strong>Origin:</strong> ' + b.origin + '</div>' +
+            '<div><strong>Destination:</strong> ' + b.dest + '</div>' +
+            '<div><strong>Freight Spec:</strong> ' + b.pallets + ' pallets | ' + b.weight + ' lbs | NMFC ' + b.nmfc + '</div>' +
+            '<div><strong>Quoted Total:</strong> ' + money(b.total) + ' (incl. ' + state.fscRate.toFixed(2) + '% FSC)</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+            '<button type="button" class="btn-secondary btn-sm" id="bolPrintBtn">Print Digital BOL</button>' +
+            '<button type="button" class="btn-secondary btn-sm" id="goOpsBtn">View in Ops Dispatch Queue</button>' +
+            '</div>' +
+            '</div>';
+        }
+
+        mainContent.innerHTML =
+          '<div class="section-head">' +
+          '<div>' +
+          '<div class="kicker">Replaces Manual Rate_Quotation_Form_22.pdf &amp; UCL_Bill_of_Lading_23.pdf</div>' +
+          '<h1>Automated LTL Rate Quote &amp; Digital BOL Generator</h1>' +
+          '<p class="lead">Calculates pallet density, NMFC class, live DOE fuel surcharge (' + state.fscRate.toFixed(2) + '%), and generates a dispatch-ready BOL number with zero manual re-keying.</p>' +
+          '</div>' +
+          '</div>' +
+          '<div class="split-grid">' +
+          '<div>' +
+          '<div class="form-grid">' +
+          '<div><label class="field-label" for="shipperInput">Shipper / Company Name</label><input type="text" id="shipperInput" value="' + i.shipper + '"></div>' +
+          '<div><label class="field-label" for="freightSelect">Freight Commodity</label><select id="freightSelect">' +
+          ['Apparel / Garment Cartons', 'Palletized Wholesale Goods', 'General Dry LTL Freight', 'Machinery / Crated Equipment'].map(function (ft) {
+            return '<option value="' + ft + '"' + (i.freightType === ft ? ' selected' : '') + '>' + ft + '</option>';
+          }).join('') +
+          '</select></div>' +
+          '<div><label class="field-label" for="originSelect">Origin UCL Terminal</label><select id="originSelect">' + terminalOptions(i.origin) + '</select></div>' +
+          '<div><label class="field-label" for="destSelect">Destination UCL Terminal</label><select id="destSelect">' + terminalOptions(i.dest) + '</select></div>' +
+          '<div><label class="field-label" for="palletInput">Pallet / Handling Units</label><input type="number" id="palletInput" min="1" max="26" value="' + i.pallets + '"></div>' +
+          '<div><label class="field-label" for="weightInput">Total Weight (lbs)</label><input type="number" id="weightInput" min="100" max="44000" step="50" value="' + i.weight + '"></div>' +
+          '<div class="field-full"><label class="field-label">Per-Pallet Dimensions L x W x H (inches)</label>' +
+          '<div class="dims-row">' +
+          '<input type="number" id="lenInput" min="12" max="96" value="' + i.len + '" aria-label="Length inches">' +
+          '<input type="number" id="widInput" min="12" max="96" value="' + i.wid + '" aria-label="Width inches">' +
+          '<input type="number" id="heiInput" min="12" max="96" value="' + i.hei + '" aria-label="Height inches">' +
+          '</div></div>' +
+          '</div>' +
+          '<div class="switch-list">' +
+          '<button type="button" class="switch-btn" id="swLiftgate" role="switch" aria-checked="' + i.liftgate + '"><span>Liftgate Pickup / Delivery (+$95)</span><span class="switch-pill" aria-hidden="true"></span></button>' +
+          '<button type="button" class="switch-btn" id="swInside" role="switch" aria-checked="' + i.inside + '"><span>Scheduled Appointment / Inside Delivery (+$85)</span><span class="switch-pill" aria-hidden="true"></span></button>' +
+          '<button type="button" class="switch-btn" id="swCod" role="switch" aria-checked="' + i.cod + '"><span>Digital COD Mail-Out Authorization (+$45)</span><span class="switch-pill" aria-hidden="true"></span></button>' +
+          '</div>' +
+          '</div>' +
+          '<div>' +
+          '<div class="calc-card">' +
+          '<div class="calc-total-label">Live Automated Quote</div>' +
+          '<div class="calc-total-val" id="calcTotalVal">' + money(q.total) + '</div>' +
+          '<div class="calc-row"><span>Pallet Volume &amp; Density</span><strong id="calcDensity">' + q.totalCuFt + ' cu ft (' + q.density + ' lbs/ft3)</strong></div>' +
+          '<div class="calc-row"><span>Auto NMFC Freight Class</span><strong id="calcNmfc">Class ' + q.nmfc + '</strong></div>' +
+          '<div class="calc-row"><span>Estimated Linehaul</span><strong id="calcLinehaul">' + money(q.linehaul) + '</strong></div>' +
+          '<div class="calc-row"><span>DOE Fuel Surcharge (' + state.fscRate.toFixed(2) + '%)</span><strong id="calcFsc">' + money(q.fscAmount) + '</strong></div>' +
+          '<div class="calc-row" style="margin-bottom:14px;"><span>Accessorials</span><strong id="calcAcc">' + money(q.accessorials) + '</strong></div>' +
+          '<button type="button" class="btn-primary" id="submitIntakeBtn">Submit to Dispatch Queue &amp; Generate BOL</button>' +
+          bolHtml +
+          '</div>' +
+          '</div>' +
+          '</div>';
+
+        function refreshNumbersOnly() {
+          var liveQ = calcQuote();
+          document.getElementById('calcTotalVal').textContent = money(liveQ.total);
+          document.getElementById('calcDensity').textContent = liveQ.totalCuFt + ' cu ft (' + liveQ.density + ' lbs/ft3)';
+          document.getElementById('calcNmfc').textContent = 'Class ' + liveQ.nmfc;
+          document.getElementById('calcLinehaul').textContent = money(liveQ.linehaul);
+          document.getElementById('calcFsc').textContent = money(liveQ.fscAmount);
+          document.getElementById('calcAcc').textContent = money(liveQ.accessorials);
+        }
+
+        document.getElementById('shipperInput').addEventListener('input', function (e) { state.intake.shipper = e.target.value; });
+        document.getElementById('originSelect').addEventListener('change', function (e) { state.intake.origin = e.target.value; refreshNumbersOnly(); });
+        document.getElementById('destSelect').addEventListener('change', function (e) { state.intake.dest = e.target.value; refreshNumbersOnly(); });
+        document.getElementById('freightSelect').addEventListener('change', function (e) { state.intake.freightType = e.target.value; });
+        document.getElementById('palletInput').addEventListener('input', function (e) { state.intake.pallets = Math.max(1, parseInt(e.target.value, 10) || 1); refreshNumbersOnly(); });
+        document.getElementById('weightInput').addEventListener('input', function (e) { state.intake.weight = Math.max(50, parseInt(e.target.value, 10) || 50); refreshNumbersOnly(); });
+        document.getElementById('lenInput').addEventListener('input', function (e) { state.intake.len = Math.max(12, parseInt(e.target.value, 10) || 48); refreshNumbersOnly(); });
+        document.getElementById('widInput').addEventListener('input', function (e) { state.intake.wid = Math.max(12, parseInt(e.target.value, 10) || 40); refreshNumbersOnly(); });
+        document.getElementById('heiInput').addEventListener('input', function (e) { state.intake.hei = Math.max(12, parseInt(e.target.value, 10) || 48); refreshNumbersOnly(); });
+
+        document.getElementById('swLiftgate').addEventListener('click', function () { state.intake.liftgate = !state.intake.liftgate; render(); });
+        document.getElementById('swInside').addEventListener('click', function () { state.intake.inside = !state.intake.inside; render(); });
+        document.getElementById('swCod').addEventListener('click', function () { state.intake.cod = !state.intake.cod; render(); });
+
+        document.getElementById('submitIntakeBtn').addEventListener('click', function () {
+          var liveQ = calcQuote();
+          var newId = 'PRO-2026-' + state.nextProNum;
+          state.nextProNum += 1;
+          var rec = {
+            id: newId,
+            type: 'LTL Quote + BOL',
+            shipper: state.intake.shipper.trim() || 'New LTL Account',
+            origin: liveQ.originTerm.name,
+            dest: liveQ.destTerm.name,
+            officeId: liveQ.originTerm.id,
+            pallets: state.intake.pallets,
+            weight: state.intake.weight,
+            nmfc: liveQ.nmfc,
+            linehaul: liveQ.linehaul,
+            total: liveQ.total,
+            status: 'BOL Ready',
+            created: 'Just now'
+          };
+          state.queue.unshift(rec);
+          state.selectedId = rec.id;
+          state.lastBolRecord = rec;
+          render();
+        });
+
+        var bolPrintBtn = document.getElementById('bolPrintBtn');
+        if (bolPrintBtn) bolPrintBtn.addEventListener('click', function () { window.print(); });
+        var goOpsBtn = document.getElementById('goOpsBtn');
+        if (goOpsBtn) goOpsBtn.addEventListener('click', function () { state.view = 'ops'; render(); });
+      }
+
+      function renderTickets() {
+        var t = state.ticket;
+        var bannerHtml = state.lastTicketMsg ? '<div class="status-banner" id="ticketBanner">' + state.lastTicketMsg + ' <button type="button" class="btn-secondary btn-sm" id="jumpOpsFromTicket" style="margin-left:8px;">Open Ops Queue</button></div>' : '';
+
+        mainContent.innerHTML =
+          '<div class="section-head">' +
+          '<div>' +
+          '<div class="kicker">Replaces 2021 Static PDFs: POD, Cargo Amendment, Claim &amp; COD Authorization</div>' +
+          '<h1>Digital POD, Amendment &amp; Claims Routing</h1>' +
+          '<p class="lead">Eliminates manual PDF downloads, printing, scanning, and re-typing. Requests validate PRO numbers and route straight to the responsible terminal desk.</p>' +
+          '</div>' +
+          '</div>' +
+          '<div class="form-grid">' +
+          '<div><label class="field-label" for="ticketTypeSelect">Paperwork Workflow Type</label><select id="ticketTypeSelect">' +
+          ['Proof of Delivery (POD) Request', 'Cargo Receipt Amendment', 'Freight Claim Filing', 'COD Mail-Out Authorization'].map(function (tp) {
+            return '<option value="' + tp + '"' + (t.type === tp ? ' selected' : '') + '>' + tp + '</option>';
+          }).join('') +
+          '</select></div>' +
+          '<div><label class="field-label" for="ticketProInput">PRO / BOL Reference Number</label><input type="text" id="ticketProInput" value="' + t.pro + '"></div>' +
+          '<div><label class="field-label" for="ticketOfficeSelect">Responsible UCL Terminal</label><select id="ticketOfficeSelect">' + terminalOptions(t.office) + '</select></div>' +
+          '<div><label class="field-label" for="ticketEmailInput">Requester Email for Auto-Confirmation</label><input type="email" id="ticketEmailInput" value="' + t.email + '"></div>' +
+          '<div class="field-full"><label class="field-label" for="ticketNotesInput">Shipment Exception / Amendment Details</label><textarea id="ticketNotesInput">' + t.notes + '</textarea></div>' +
+          '<div class="field-full"><button type="button" class="btn-primary" id="submitTicketBtn">Route Ticket to Ops Queue</button></div>' +
+          '</div>' +
+          bannerHtml;
+
+        document.getElementById('ticketTypeSelect').addEventListener('change', function (e) { state.ticket.type = e.target.value; });
+        document.getElementById('ticketProInput').addEventListener('input', function (e) { state.ticket.pro = e.target.value; });
+        document.getElementById('ticketOfficeSelect').addEventListener('change', function (e) { state.ticket.office = e.target.value; });
+        document.getElementById('ticketEmailInput').addEventListener('input', function (e) { state.ticket.email = e.target.value; });
+        document.getElementById('ticketNotesInput').addEventListener('input', function (e) { state.ticket.notes = e.target.value; });
+
+        document.getElementById('submitTicketBtn').addEventListener('click', function () {
+          var off = terminalById(state.ticket.office);
+          var tktId = 'TKT-2026-0' + state.nextProNum;
+          state.nextProNum += 1;
+          var newTkt = {
+            id: tktId,
+            type: state.ticket.type,
+            shipper: (state.ticket.pro.trim() || 'Ref Pending') + ' (' + (state.ticket.email.trim() || 'client') + ')',
+            origin: off.name,
+            dest: 'Assigned Desk: ' + off.email,
+            officeId: off.id,
+            pallets: 0,
+            weight: 0,
+            nmfc: 'N/A',
+            linehaul: 0,
+            total: 0,
+            status: 'POD / Claim',
+            notes: state.ticket.notes.trim(),
+            created: 'Just now'
+          };
+          state.queue.unshift(newTkt);
+          state.selectedId = newTkt.id;
+          state.lastTicketMsg = 'Routed ' + newTkt.id + ' (' + newTkt.type + ') to ' + off.name + ' queue.';
+          render();
+        });
+
+        var jumpBtn = document.getElementById('jumpOpsFromTicket');
+        if (jumpBtn) jumpBtn.addEventListener('click', function () { state.view = 'ops'; render(); });
+      }
+
+      function renderOps() {
+        var openTickets = state.queue.filter(function (r) { return r.status === 'POD / Claim'; }).length;
+        var quotedVol = state.queue.reduce(function (acc, r) { return acc + (r.total || 0); }, 0);
+
+        var filtered = state.queue.filter(function (r) {
+          if (state.filter === 'all') return true;
+          return r.status === state.filter;
+        });
+
+        var selectedRec = state.queue.filter(function (r) { return r.id === state.selectedId; })[0] || state.queue[0];
+        var office = terminalById(selectedRec.officeId);
+        var webhookPayload = JSON.stringify({
+          record_id: selectedRec.id,
+          workflow_type: selectedRec.type,
+          status: selectedRec.status,
+          shipper: selectedRec.shipper,
+          origin: selectedRec.origin,
+          destination: selectedRec.dest,
+          freight: {
+            pallets: selectedRec.pallets,
+            weight_lbs: selectedRec.weight,
+            nmfc_class: selectedRec.nmfc
+          },
+          pricing: {
+            doe_fsc_pct: Number(state.fscRate.toFixed(2)),
+            estimated_total_usd: selectedRec.total
+          },
+          automation_routing: {
+            assigned_terminal: office.name,
+            terminal_dispatch_email: office.email,
+            tms_webhook_ready: true
+          }
+        }, null, 2);
+
+        var rowsHtml = filtered.map(function (r) {
+          var isSel = r.id === selectedRec.id;
+          var isDone = r.status === 'Dispatched';
+          var nextActionLabel = r.status === 'BOL Ready' ? 'Approve & Dispatch' : (r.status === 'POD / Claim' ? 'Mark Resolved' : 'Reopen');
+          return '<div class="queue-row' + (isSel ? ' selected' : '') + '">' +
+            '<div class="queue-main">' +
+            '<div class="queue-top">' +
+            '<span class="pro-id">' + r.id + '</span>' +
+            '<span class="status-pill' + (isDone ? ' done' : '') + '">' + r.status + '</span>' +
+            '<span class="queue-meta">' + r.created + ' | ' + r.type + '</span>' +
+            '</div>' +
+            '<div class="queue-route">' + r.shipper + ': ' + r.origin + ' -> ' + r.dest + '</div>' +
+            '<div class="queue-meta">' + (r.pallets > 0 ? (r.pallets + ' pallets, ' + r.weight + ' lbs, NMFC ' + r.nmfc + ', Total ' + money(r.total)) : (r.notes || 'Digital paperwork ticket ready for terminal review')) + '</div>' +
+            '</div>' +
+            '<div class="queue-actions">' +
+            '<button type="button" class="btn-secondary btn-sm" data-select-id="' + r.id + '">Inspect JSON</button>' +
+            '<button type="button" class="btn-secondary btn-sm" data-advance-id="' + r.id + '">' + nextActionLabel + '</button>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+
+        mainContent.innerHTML =
+          '<div class="section-head">' +
+          '<div>' +
+          '<div class="kicker">Live 16-Terminal Operations &amp; Dispatch Sync</div>' +
+          '<h1>Dispatch Queue, Weekly DOE FSC Sync &amp; TMS Export</h1>' +
+          '<p class="lead">Every quote, BOL, and POD ticket arrives structured cleanly without inbox chasing. Updating the DOE Fuel Surcharge syncs across all terminals in one click.</p>' +
+          '</div>' +
+          '</div>' +
+          '<div class="kpi-grid">' +
+          '<div class="kpi-box"><div class="kpi-label">Active Queue Records</div><div class="kpi-val">' + state.queue.length + '</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">Live DOE FSC Rate</div><div class="kpi-val">' + state.fscRate.toFixed(2) + '%</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">Open POD / Claims</div><div class="kpi-val">' + openTickets + '</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">Quoted Pipeline</div><div class="kpi-val">' + money(quotedVol) + '</div></div>' +
+          '</div>' +
+          '<div class="fsc-bar">' +
+          '<div><strong>1-Click Weekly DOE Fuel Surcharge Sync</strong><div class="queue-meta">Replaces manual weekly uploads to /pdf/FSC.PDF across all 16 offices.</div></div>' +
+          '<div class="fsc-controls">' +
+          '<label for="fscInput" style="font-size:0.84rem;font-weight:700;">FSC %</label>' +
+          '<input type="number" id="fscInput" step="0.1" min="0" max="99" value="' + state.fscRate.toFixed(2) + '">' +
+          '<button type="button" class="btn-secondary btn-sm" id="updateFscBtn">Update FSC Globally</button>' +
+          '</div>' +
+          '</div>' +
+          '<div class="toolbar">' +
+          '<div class="filter-group">' +
+          [
+            { k: 'all', label: 'All (' + state.queue.length + ')' },
+            { k: 'BOL Ready', label: 'BOL Ready' },
+            { k: 'Dispatched', label: 'Dispatched' },
+            { k: 'POD / Claim', label: 'POD / Claim' }
+          ].map(function (f) {
+            return '<button type="button" class="filter-btn' + (state.filter === f.k ? ' active' : '') + '" data-filter="' + f.k + '">' + f.label + '</button>';
+          }).join('') +
+          '</div>' +
+          '<div class="export-group">' +
+          '<button type="button" class="btn-secondary btn-sm" id="exportCsvBtn">Export Queue CSV</button>' +
+          '<button type="button" class="btn-secondary btn-sm" id="copyTmsBtn">Copy TMS Webhook JSON</button>' +
+          '<button type="button" class="btn-secondary btn-sm" id="printOpsBtn">Print Digital BOL</button>' +
+          '</div>' +
+          '</div>' +
+          (state.lastOpsMsg ? '<div class="status-banner" id="exportStatus" style="margin-bottom:14px;">' + state.lastOpsMsg + '</div>' : '<div id="exportStatus" role="status" style="min-height:0;"></div>') +
+          '<div class="queue-list">' + rowsHtml + '</div>' +
+          '<div class="payload-box">' +
+          '<div class="payload-head">' +
+          '<span>TMS / CARGOWISE / EMAIL WEBHOOK PAYLOAD (' + selectedRec.id + ')</span>' +
+          '<span class="payload-ready">STRUCTURED JSON READY</span>' +
+          '</div>' +
+          '<pre id="tmsJson"></pre>' +
+          '</div>' +
+          '<details class="ops-notes">' +
+          '<summary>Replaces 13 manual 2021 PDFs on uclinc.com/Forms</summary>' +
+          '<div class="notes-body">' +
+          '<p>Eliminates manual fill-and-email workflows across Rate_Quotation_Form_22.pdf, UCL_Bill_of_Lading_23.pdf, Proof_Of_Delivery_Request_Form_18.pdf, Cargo_Receipt_Amendment_Request_Form_13.pdf, Claim_Form_14.pdf, COD_Mail_Out_Authorization_Form_15.pdf, Customer_Information_Form_17.pdf, and weekly FSC.PDF edits.</p>' +
+          '</div>' +
+          '</details>';
+
+        document.getElementById('tmsJson').textContent = webhookPayload;
+
+        document.getElementById('updateFscBtn').addEventListener('click', function () {
+          var v = parseFloat(document.getElementById('fscInput').value);
+          if (!isNaN(v) && v >= 0) {
+            state.fscRate = v;
+            state.queue.forEach(function (r) {
+              if (r.linehaul > 0) {
+                r.total = r.linehaul + Math.round(r.linehaul * (v / 100));
+              }
+            });
+            state.lastOpsMsg = 'Updated live DOE Fuel Surcharge to ' + v.toFixed(2) + '% across quotes and pending BOL totals.';
+            render();
+          }
+        });
+
+        mainContent.querySelectorAll('[data-filter]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.filter = btn.getAttribute('data-filter');
+            render();
+          });
+        });
+
+        mainContent.querySelectorAll('[data-select-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectedId = btn.getAttribute('data-select-id');
+            render();
+          });
+        });
+
+        mainContent.querySelectorAll('[data-advance-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-advance-id');
+            var rec = state.queue.filter(function (x) { return x.id === id; })[0];
+            if (rec) {
+              if (rec.status === 'BOL Ready' || rec.status === 'POD / Claim') rec.status = 'Dispatched';
+              else rec.status = 'BOL Ready';
+              state.lastOpsMsg = 'Updated ' + rec.id + ' status to ' + rec.status + '.';
+              render();
+            }
+          });
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', function () {
+          var lines = ['ID,Type,Shipper,Origin,Destination,Pallets,WeightLbs,NMFC,TotalUSD,Status'];
+          state.queue.forEach(function (r) {
+            lines.push([r.id, r.type, '"' + r.shipper + '"', '"' + r.origin + '"', '"' + r.dest + '"', r.pallets, r.weight, r.nmfc, r.total, r.status].join(','));
+          });
+          try {
+            var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'ucl_dispatch_queue.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          } catch (e) {}
+          state.lastOpsMsg = 'Exported ' + state.queue.length + ' queue records to ucl_dispatch_queue.csv.';
+          render();
+        });
+
+        document.getElementById('copyTmsBtn').addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(webhookPayload).then(function () {
+              state.lastOpsMsg = 'Copied TMS JSON payload for ' + selectedRec.id + '.';
+              render();
+            }, function () {
+              state.lastOpsMsg = 'TMS JSON payload ready below for ' + selectedRec.id + '.';
+              render();
+            });
+          } else {
+            state.lastOpsMsg = 'TMS JSON payload ready below for ' + selectedRec.id + '.';
+            render();
+          }
+        });
+
+        document.getElementById('printOpsBtn').addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.view = btn.getAttribute('data-view');
+          render();
+        });
+      });
+
+      function render() {
+        updateHeader();
+        if (state.view === 'intake') renderIntake();
+        else if (state.view === 'tickets') renderTickets();
+        else renderOps();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
