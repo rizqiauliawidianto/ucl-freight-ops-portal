@@ -1,12 +1,12 @@
-# United Cargo Logistics Operations & Paperwork Automation Portal
+# United Cargo Logistics Ops & Paperwork Automation Portal
 
-A working browser-based operations portal and interactive proof-of-concept modeled on the workflows of United Cargo Logistics, Inc. (16 US terminals, LTL freight, and shipper paperwork).
+A 3-zone freight operations workspace modeled on modern LTL dispatch and TMS patterns (left navigation rail, hairline master queue, live right detail inspector, and Freightview-style Stop 1 to Stop 2 quoting) tailored to United Cargo Logistics, Inc. (16 US terminals).
 
-## Automated Workflows Replaced
+## Workflows Automated
 
-1. **Automated LTL Quote, Density Classing & Digital BOL (`?view=intake`)**: Replaces manual `Rate_Quotation_Form_22.pdf` and `UCL_Bill_of_Lading_23.pdf` workflows with real-time cubic density math, NMFC class selection, live DOE Fuel Surcharge calculation, and instant PRO/BOL generation.
-2. **Digital POD, Cargo Amendment & Claims Portal (`?view=tickets`)**: Replaces downloadable 2021 PDF request forms with validated digital submission and automatic terminal office routing.
-3. **16-Terminal Dispatch Queue & Weekly FSC Sync (`?view=ops`)**: Provides 1-click global DOE Fuel Surcharge updates, dispatch status transitions, CSV export, and structured TMS webhook JSON payloads.
+1. **16-Terminal Dispatch Queue & Master-Detail Inspector (`?view=ops`)**: Live search across `PRO#`, shipper, origin, and destination terminals; status views; 1-click Weekly DOE Fuel Surcharge sync across all terminals; CSV export and TMS webhook JSON inspector.
+2. **Stop 1 to Stop 2 LTL Quote & Digital BOL (`?view=intake`)**: Connected Origin -> Destination route sheet with automatic pallet density, NMFC classing, live DOE FSC calculation, and instant PRO/BOL generation.
+3. **Digital POD, Cargo Amendment & Claim Intake (`?view=tickets`)**: Replaces 2021 static PDF downloads with validated routing straight to the responsible terminal desk.
 
 ## Local Preview
 
@@ -14,4 +14,4 @@ A working browser-based operations portal and interactive proof-of-concept model
 python -m http.server 8000
 ```
 
-Pass `?view=intake`, `?view=tickets`, or `?view=ops` to jump directly to any workflow screen.
+Supports `?view=ops`, `?view=intake`, and `?view=tickets` query parameters.
